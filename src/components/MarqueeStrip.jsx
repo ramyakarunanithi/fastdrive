@@ -7,14 +7,13 @@ gsap.registerPlugin(ScrollTrigger);
 export default function MarqueeStrip() {
   const stripRef = useRef(null);
 
-  // Req 3: Removed "Dual-control cars" & "Mock test practice"; Replaced "Certified instructors" with "Well experienced instructors"
   const items = [
-    'Doorstep pickup',
-    'Well experienced instructors',
+    'Doorstep 1-on-1 pickup',
+    'Well-experienced personal mentors',
+    'Train in your own car',
     'Manual and automatic',
-    '1-on-1 personal focus',
-    'Real Chennai roads',
-    'Flexible timings',
+    'Zero group batches',
+    'Flexible 6 AM – 8 PM slots',
   ];
 
   useEffect(() => {

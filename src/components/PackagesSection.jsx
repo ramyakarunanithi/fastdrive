@@ -94,11 +94,11 @@ export default function PackagesSection({ onOpenEnquiry }) {
           className="max-w-2xl mb-10 sm:mb-14"
         >
           <span className="text-xs font-bold tracking-widest uppercase text-[#00A872] block mb-2.5">
-            TRAINING PACKAGES
+            COACHING PLANS
           </span>
           <h2 className="font-display font-black italic text-[28px] xs:text-[34px] sm:text-[42px] lg:text-[48px] text-white leading-[1.12] tracking-tight">
-            Pick how far you{' '}
-            <span className="text-[#00A872]">want to go.</span>
+            Choose your{' '}
+            <span className="text-[#00A872]">coaching pace.</span>
           </h2>
         </motion.div>
 

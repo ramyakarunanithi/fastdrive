@@ -110,17 +110,17 @@ export default function AboutSection({ onOpenEnquiry }) {
         {/* Concise Header */}
         <div className="max-w-3xl mb-10 sm:mb-12">
           <span className="text-xs font-bold tracking-widest uppercase text-[#00A872] block mb-2.5">
-            ABOUT FASTDRIVEEE
+            PRIVATE ROAD MENTORSHIP
           </span>
           <h2
             ref={headingRef}
             className="font-display font-black italic text-[28px] xs:text-[32px] sm:text-[40px] lg:text-[44px] text-white leading-[1.14] tracking-tight"
           >
-            Skip crowded classrooms.{' '}
-            <span className="text-[#00A872]">Personal mentorship at your door.</span>
+            No group batches.{' '}
+            <span className="text-[#00A872]">Calm 1-on-1 coaching at your door.</span>
           </h2>
           <p className="mt-4 text-[15px] sm:text-base text-gray-300 leading-relaxed max-w-2xl">
-            Well-experienced instructors come right to your doorstep — no crowded batches, no fixed timetables, just focused 1-on-1 driving on real Chennai roads.
+            Well-experienced mentors come right to your gate — coaching you personally in your own car or preferred transmission across real Chennai roads.
           </p>
         </div>
 

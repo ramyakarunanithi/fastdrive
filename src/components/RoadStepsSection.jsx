@@ -15,18 +15,18 @@ export default function RoadStepsSection() {
   const steps = [
     {
       num: 1,
-      title: 'Book a slot',
-      desc: 'Pick a day and time, share your pickup area, and tell us if you drive manual or automatic.',
+      title: 'Book your doorstep slot',
+      desc: 'Pick a morning or evening time, share your pickup spot, and choose manual or automatic.',
     },
     {
       num: 2,
-      title: 'Instructor reaches your door',
-      desc: 'Your well-experienced instructor arrives on time at your doorstep. Zero commute, zero waiting.',
+      title: 'Mentor arrives at your gate',
+      desc: 'A well-experienced road coach reaches your home on time — zero commute, zero waiting.',
     },
     {
       num: 3,
-      title: 'Drive confidently on real roads',
-      desc: 'Start on quiet streets near home, then master city traffic, junctions, and parking.',
+      title: 'Drive confidently anywhere',
+      desc: 'Progress smoothly from quiet streets near home into real city traffic, tight parking, and slopes.',
     },
   ];
 

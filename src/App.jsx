@@ -4,7 +4,6 @@ import Hero from './components/Hero';
 import MarqueeStrip from './components/MarqueeStrip';
 import AboutSection from './components/AboutSection';
 import RoadStepsSection from './components/RoadStepsSection';
-import PackagesSection from './components/PackagesSection';
 import WhyUsSection from './components/WhyUsSection';
 import TestimonialsSection from './components/TestimonialsSection';
 import ContactSection from './components/ContactSection';
@@ -28,7 +27,6 @@ export default function App() {
         <MarqueeStrip />
         <AboutSection onOpenEnquiry={openEnquiry} />
         <RoadStepsSection />
-        <PackagesSection onOpenEnquiry={openEnquiry} />
         <WhyUsSection />
         <TestimonialsSection />
         <ContactSection />
@@ -36,13 +34,13 @@ export default function App() {
 
       <Footer />
 
-      {/* Scroll-triggered quick callback popup (no Program field, +91 8778459305 included) */}
+      {/* Centered Scroll-Triggered Quick Slot Booking Popup */}
       <ScrollEnquiryPopup />
 
       {/* Interactive WhatsApp Bot */}
       <WhatsAppBot />
 
-      {/* Enquiry Modal (no Program field, +91 8778459305 below Request a call back) */}
+      {/* Enquiry Modal */}
       <EnquiryModal isOpen={isEnquiryOpen} onClose={closeEnquiry} />
     </div>
   );

@@ -9,6 +9,9 @@ import RollArrow from './RollArrow';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const STORAGE_KEY = 'fastdriveee_reviews_v1';
+const FIREBASE_DB_URL = import.meta.env.VITE_FIREBASE_DB_URL || '';
+
 const INITIAL_REVIEWS = [
   {
     id: 1,
@@ -17,7 +20,7 @@ const INITIAL_REVIEWS = [
     carType: 'Manual',
     rating: 5,
     quote:
-      'I was terrified of clutch control and Chennai traffic honking. After just four doorstep sessions on my own street with my instructor, I started driving to office solo!',
+      'I was terrified of clutch control and Chennai traffic honking. After just four doorstep sessions on my own street with my mentor, I started driving to office solo!',
   },
   {
     id: 2,
@@ -26,7 +29,7 @@ const INITIAL_REVIEWS = [
     carType: 'Automatic',
     rating: 5,
     quote:
-      'My instructor reached before 6:30 AM every single day at my gate. Zero travel wasted, and I mastered Velachery bypass and basement parking smoothly.',
+      'My mentor reached before 6:30 AM every single day at my gate. Zero travel wasted, and I mastered Velachery bypass and basement parking smoothly.',
   },
   {
     id: 3,
@@ -44,7 +47,7 @@ const INITIAL_REVIEWS = [
     carType: 'Manual',
     rating: 5,
     quote:
-      'Zero shouting, pure patience. Every mistake became a clear lesson. Half-clutch slope balance and lane overtaking finally clicked in real GST Road traffic.',
+      'Zero shouting, pure patience. Half-clutch slope balance and lane overtaking finally clicked in real GST Road traffic.',
   },
 ];
 
@@ -55,7 +58,7 @@ export default function TestimonialsSection() {
 
   const [reviews, setReviews] = useState(() => {
     try {
-      const saved = localStorage.getItem('fastdriveee_reviews_v1');
+      const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -73,19 +76,48 @@ export default function TestimonialsSection() {
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
   const [quote, setQuote] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [justSubmitted, setJustSubmitted] = useState(false);
 
-  // Req 9: Dedicated GSAP ScrollTrigger animations for "What students say"
+  // Sync with Firebase Realtime Database if VITE_FIREBASE_DB_URL is configured
+  useEffect(() => {
+    if (!FIREBASE_DB_URL) return;
+
+    const cleanBase = FIREBASE_DB_URL.replace(/\/+$/, '');
+    fetch(`${cleanBase}/reviews.json`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || typeof data !== 'object') return;
+        const remoteList = Object.entries(data)
+          .map(([key, val]) => ({ ...val, id: val.id || key }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        if (remoteList.length > 0) {
+          const merged = [...remoteList, ...INITIAL_REVIEWS];
+          setReviews(merged);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          } catch {
+            // ignore
+          }
+        }
+      })
+      .catch(() => {
+        // Fallback silently to localStorage
+      });
+  }, []);
+
+  // GSAP ScrollTrigger mount animation (runs once when scrolled into view)
   useEffect(() => {
     const ctx = gsap.context(() => {
       if (headerRef.current) {
         gsap.fromTo(
           headerRef.current,
-          { opacity: 0, y: 36 },
+          { opacity: 0, y: 32 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.8,
+            duration: 0.75,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: sectionRef.current,
@@ -100,14 +132,13 @@ export default function TestimonialsSection() {
       if (validCards.length > 0) {
         gsap.fromTo(
           validCards,
-          { opacity: 0, y: 50, scale: 0.94, rotateX: -8 },
+          { opacity: 0, y: 44, scale: 0.95 },
           {
             opacity: 1,
             y: 0,
             scale: 1,
-            rotateX: 0,
-            duration: 0.8,
-            stagger: 0.14,
+            duration: 0.75,
+            stagger: 0.12,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: sectionRef.current,
@@ -120,28 +151,44 @@ export default function TestimonialsSection() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [reviews.length]);
+  }, []);
 
-  const handleAddReview = (e) => {
+  const handleAddReview = async (e) => {
     e.preventDefault();
-    if (!name.trim() || !area.trim() || !quote.trim()) return;
+    if (!name.trim() || !area.trim() || !quote.trim() || submitting) return;
 
+    setSubmitting(true);
     const newReview = {
       id: Date.now(),
+      createdAt: Date.now(),
       name: name.trim(),
       area: area.trim(),
       carType,
       rating,
       quote: quote.trim(),
-      isNew: true,
     };
 
     const updated = [newReview, ...reviews];
     setReviews(updated);
+
     try {
-      localStorage.setItem('fastdriveee_reviews_v1', JSON.stringify(updated));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     } catch {
       // ignore storage errors
+    }
+
+    // Persist to Firebase Realtime DB if configured
+    if (FIREBASE_DB_URL) {
+      try {
+        const cleanBase = FIREBASE_DB_URL.replace(/\/+$/, '');
+        await fetch(`${cleanBase}/reviews.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newReview),
+        });
+      } catch {
+        // Already saved in localStorage as immediate fallback
+      }
     }
 
     try {
@@ -160,6 +207,7 @@ export default function TestimonialsSection() {
     setCarType('Manual');
     setRating(5);
     setQuote('');
+    setSubmitting(false);
     setJustSubmitted(true);
     setTimeout(() => {
       setJustSubmitted(false);
@@ -171,24 +219,24 @@ export default function TestimonialsSection() {
     <section
       id="testimonials"
       ref={sectionRef}
-      className="py-16 sm:py-22 lg:py-28 bg-[#050806] border-b border-[#1C2B24] scroll-mt-16 overflow-hidden"
+      className="py-14 sm:py-20 lg:py-24 bg-[#050806] border-b border-[#1C2B24] scroll-mt-16 overflow-hidden"
     >
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header + Add Review Toggle Button */}
         <div
           ref={headerRef}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-14"
+          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12"
         >
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-[#00A872] mb-2.5">
+            <span className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-[#00A872] mb-2">
               <Sparkles className="w-3.5 h-3.5" />
               <span>REAL STORIES • CHENNAI LEARNERS</span>
             </span>
-            <h2 className="font-display font-black italic text-[28px] xs:text-[34px] sm:text-[42px] lg:text-[48px] text-white leading-[1.12] tracking-tight">
+            <h2 className="font-display font-black italic text-[28px] xs:text-[34px] sm:text-[42px] text-white leading-[1.12] tracking-tight">
               What students <span className="text-[#00A872]">say</span>
             </h2>
-            <p className="mt-3 text-sm sm:text-base text-gray-400">
-              Verified feedback from learners who went from nervous first-timers to confident solo drivers across Chennai.
+            <p className="mt-2.5 text-sm sm:text-base text-gray-400">
+              Honest feedback from learners who became confident solo drivers across Chennai.
             </p>
           </div>
 
@@ -213,7 +261,7 @@ export default function TestimonialsSection() {
           </motion.button>
         </div>
 
-        {/* Interactive Add Review Form Drawer (Req 6) */}
+        {/* Interactive Add Review Form Drawer */}
         <AnimatePresence>
           {isFormOpen && (
             <motion.div
@@ -228,9 +276,8 @@ export default function TestimonialsSection() {
                   <form onSubmit={handleAddReview} className="space-y-4">
                     <div className="flex items-center justify-between">
                       <h3 className="font-display font-black italic text-lg sm:text-xl text-white">
-                        Share Your Driving Experience
+                        Share Your Experience
                       </h3>
-                      {/* Star Picker */}
                       <div className="flex items-center gap-1" aria-label="Select rating">
                         {[1, 2, 3, 4, 5].map((starVal) => (
                           <button
@@ -316,9 +363,10 @@ export default function TestimonialsSection() {
                     <div className="flex justify-end">
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-2 bg-[#00A872] hover:bg-[#009464] text-black font-display font-bold italic text-sm px-6 py-3 rounded-full shadow-[0_0_20px_rgba(0,168,114,0.3)] cursor-pointer transition-all"
+                        disabled={submitting}
+                        className="inline-flex items-center gap-2 bg-[#00A872] hover:bg-[#009464] disabled:opacity-60 text-black font-display font-bold italic text-sm px-6 py-3 rounded-full shadow-[0_0_20px_rgba(0,168,114,0.3)] cursor-pointer transition-all"
                       >
-                        <span>Post My Review</span>
+                        <span>{submitting ? 'Saving...' : 'Post My Review'}</span>
                       </button>
                     </div>
                   </form>
@@ -335,13 +383,15 @@ export default function TestimonialsSection() {
           )}
         </AnimatePresence>
 
-        {/* Reviews Grid with GSAP ScrollTrigger cards */}
+        {/* Reviews Grid */}
         <div className="perspective-1000 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
           {reviews.map((rev, idx) => (
             <motion.article
               key={rev.id}
               ref={(el) => (cardsRef.current[idx] = el)}
-              whileHover={{ y: -5 }}
+              initial={idx === 0 && rev.createdAt ? { opacity: 0, y: -12, scale: 0.97 } : false}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              whileHover={{ y: -4 }}
               transition={{ type: 'spring', stiffness: 260, damping: 20 }}
               className="group relative rounded-2xl bg-[#080D0B] border border-[#1C2B24] border-l-4 border-l-[#00A872] hover:border-[#00A872]/80 p-6 sm:p-7 flex flex-col justify-between transition-colors shadow-lg"
             >

@@ -33,12 +33,11 @@ export default function Navbar({ onOpenEnquiry }) {
     return () => clearInterval(timer);
   }, []);
 
-  // Notice: Cost Planner and FAQ removed as requested
+  // Notice: Programs/Packages, Cost Planner, and FAQ removed as requested
   const navLinks = [
     { name: 'Home', href: '#top' },
     { name: 'About', href: '#about' },
     { name: 'How It Works', href: '#road' },
-    { name: 'Programs', href: '#packages' },
     { name: 'Why Us', href: '#why' },
     { name: 'Reviews', href: '#testimonials' },
     { name: 'Contact', href: '#contact' },

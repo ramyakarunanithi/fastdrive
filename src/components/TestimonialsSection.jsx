@@ -10,7 +10,7 @@ import RollArrow from './RollArrow';
 gsap.registerPlugin(ScrollTrigger);
 
 const STORAGE_KEY = 'fastdriveee_reviews_v1';
-const FIREBASE_DB_URL = import.meta.env.VITE_FIREBASE_DB_URL || '';
+const GOOGLE_SHEET_URL = import.meta.env.VITE_GOOGLE_SHEET_URL || '';
 
 const INITIAL_REVIEWS = [
   {
@@ -79,21 +79,17 @@ export default function TestimonialsSection() {
   const [submitting, setSubmitting] = useState(false);
   const [justSubmitted, setJustSubmitted] = useState(false);
 
-  // Sync with Firebase Realtime Database if VITE_FIREBASE_DB_URL is configured
+  // Fetch global live reviews from Google Sheets (Apps Script Web App) on load
   useEffect(() => {
-    if (!FIREBASE_DB_URL) return;
+    if (!GOOGLE_SHEET_URL) return;
 
-    const cleanBase = FIREBASE_DB_URL.replace(/\/+$/, '');
-    fetch(`${cleanBase}/reviews.json`)
+    fetch(GOOGLE_SHEET_URL)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!data || typeof data !== 'object') return;
-        const remoteList = Object.entries(data)
-          .map(([key, val]) => ({ ...val, id: val.id || key }))
-          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-        if (remoteList.length > 0) {
-          const merged = [...remoteList, ...INITIAL_REVIEWS];
+        if (!data || !Array.isArray(data.reviews)) return;
+        const sheetReviews = data.reviews.filter((r) => r && r.name && r.quote);
+        if (sheetReviews.length > 0) {
+          const merged = [...sheetReviews, ...INITIAL_REVIEWS];
           setReviews(merged);
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
@@ -103,7 +99,7 @@ export default function TestimonialsSection() {
         }
       })
       .catch(() => {
-        // Fallback silently to localStorage
+        // Fallback silently to cached/initial reviews
       });
   }, []);
 
@@ -177,17 +173,16 @@ export default function TestimonialsSection() {
       // ignore storage errors
     }
 
-    // Persist to Firebase Realtime DB if configured
-    if (FIREBASE_DB_URL) {
+    // Send review to Google Sheets using text/plain to avoid CORS preflight rejection on Apps Script
+    if (GOOGLE_SHEET_URL) {
       try {
-        const cleanBase = FIREBASE_DB_URL.replace(/\/+$/, '');
-        await fetch(`${cleanBase}/reviews.json`, {
+        await fetch(GOOGLE_SHEET_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(newReview),
         });
       } catch {
-        // Already saved in localStorage as immediate fallback
+        // Optimistic localStorage copy remains saved
       }
     }
 

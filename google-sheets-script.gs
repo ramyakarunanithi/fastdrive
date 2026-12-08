@@ -2,6 +2,9 @@
 // Sheet tab name: "Reviews" (or defaults to the first sheet if not found)
 // Headers in Row 1: id | createdAt | name | area | carType | rating | quote
 
+// Set the email address where instant review notifications should be sent:
+var NOTIFY_EMAIL = 'fastdriveeetraining@gmail.com';
+
 function getTargetSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName('Reviews') || ss.getSheets()[0];
@@ -19,7 +22,7 @@ function doGet() {
 
     for (var i = 1; i < values.length; i++) {
       var row = values[i];
-      if (!row[2] || !row[6]) continue; // require name & quote
+      if (!row[2] || !row[6]) continue;
       reviews.push({
         id: row[0] || i,
         createdAt: Number(row[1]) || 0,
@@ -31,7 +34,6 @@ function doGet() {
       });
     }
 
-    // Newest first
     reviews.reverse();
 
     return ContentService.createTextOutput(JSON.stringify({ ok: true, reviews: reviews }))
@@ -61,6 +63,25 @@ function doPost(e) {
     }
 
     sheet.appendRow([id, createdAt, name, area, carType, rating, quote]);
+
+    // Send instant email alert to your chosen email address
+    if (NOTIFY_EMAIL) {
+      try {
+        MailApp.sendEmail({
+          to: NOTIFY_EMAIL,
+          subject: 'New Fastdriveee Review (' + rating + '/5) - ' + name,
+          body:
+            'A new review was posted on Fastdriveee:\n\n' +
+            'Name: ' + name + '\n' +
+            'Area: ' + area + '\n' +
+            'Car Type: ' + carType + '\n' +
+            'Rating: ' + rating + ' / 5\n' +
+            'Review: "' + quote + '"\n',
+        });
+      } catch (mailErr) {
+        // Sheet row is already saved even if mail quota/permission fails
+      }
+    }
 
     return ContentService.createTextOutput(
       JSON.stringify({

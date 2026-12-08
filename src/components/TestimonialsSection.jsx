@@ -10,7 +10,9 @@ import RollArrow from './RollArrow';
 gsap.registerPlugin(ScrollTrigger);
 
 const STORAGE_KEY = 'fastdriveee_reviews_v1';
-const GOOGLE_SHEET_URL = import.meta.env.VITE_GOOGLE_SHEET_URL || '';
+const GOOGLE_SHEET_URL =
+  import.meta.env.VITE_GOOGLE_SHEET_URL ||
+  'https://script.google.com/macros/s/AKfycbxKvLV0_MqC9Ej26F6BZOWazFckHnBlro7Hbc7mi8NZTseOhe_xY6KeDW-TJYG4uS6Fjg/exec';
 
 const INITIAL_REVIEWS = [
   {
@@ -83,19 +85,21 @@ export default function TestimonialsSection() {
   useEffect(() => {
     if (!GOOGLE_SHEET_URL) return;
 
-    fetch(GOOGLE_SHEET_URL)
+    const urlWithCacheBust = `${GOOGLE_SHEET_URL}${GOOGLE_SHEET_URL.includes('?') ? '&' : '?'}t=${Date.now()}`;
+    fetch(urlWithCacheBust)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!data || !Array.isArray(data.reviews)) return;
         const sheetReviews = data.reviews.filter((r) => r && r.name && r.quote);
-        if (sheetReviews.length > 0) {
-          const merged = [...sheetReviews, ...INITIAL_REVIEWS];
-          setReviews(merged);
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-          } catch {
-            // ignore
-          }
+        const seenIds = new Set(sheetReviews.map((r) => String(r.id)));
+        const fallbackReviews = INITIAL_REVIEWS.filter((r) => !seenIds.has(String(r.id)));
+        const merged = [...sheetReviews, ...fallbackReviews];
+
+        setReviews(merged);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        } catch {
+          // ignore
         }
       })
       .catch(() => {

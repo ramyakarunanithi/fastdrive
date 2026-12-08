@@ -151,12 +151,12 @@ export default function AboutSection({ onOpenEnquiry }) {
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25 pointer-events-none" />
 
               <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 z-10">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-[#24342D] text-xs font-bold text-[#00A872]">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/85 border border-[#24342D] text-xs font-bold text-[#00A872]">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>{currentSlide.badge}</span>
                 </div>
 
-                <div className="flex items-center gap-1.5 bg-black/65 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-[#24342D]">
+                <div className="flex items-center gap-1.5 bg-black/80 px-2.5 py-1.5 rounded-full border border-[#24342D]">
                   {SHOWCASE_SLIDES.map((_, idx) => (
                     <button
                       key={idx}

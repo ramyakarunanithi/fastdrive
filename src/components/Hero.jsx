@@ -8,6 +8,7 @@ import RollArrow from './RollArrow';
 import WhatsAppIcon from './WhatsAppIcon';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export default function Hero({ onOpenEnquiry }) {
   const heroRef = useRef(null);
@@ -35,6 +36,7 @@ export default function Hero({ onOpenEnquiry }) {
   ];
 
   useEffect(() => {
+    let observer;
     const ctx = gsap.context(() => {
       gsap.fromTo(
         wordRefs.current,
@@ -53,14 +55,14 @@ export default function Hero({ onOpenEnquiry }) {
       if (stageRef.current) {
         gsap.fromTo(
           stageRef.current,
-          { opacity: 0, y: 28, scale: 0.97 },
+          { opacity: 0, y: 24, scale: 0.98 },
           {
             opacity: 1,
             y: 0,
             scale: 1,
-            duration: 0.9,
+            duration: 0.85,
             ease: 'power3.out',
-            delay: 0.25,
+            delay: 0.22,
           }
         );
       }
@@ -76,7 +78,7 @@ export default function Hero({ onOpenEnquiry }) {
             duration: 0.55,
             stagger: 0.1,
             ease: 'power2.out',
-            delay: 0.55,
+            delay: 0.5,
           }
         );
       }
@@ -87,15 +89,24 @@ export default function Hero({ onOpenEnquiry }) {
 
       if (guide && stroke && car) {
         const len = guide.getTotalLength();
-        gsap.set(stroke, {
-          strokeDasharray: len,
-          strokeDashoffset: len,
-        });
+        // Precompute 160-point Lookup Table once so animation NEVER calls getPointAtLength() during scroll/frames
+        const SAMPLES = 160;
+        const lut = new Array(SAMPLES + 1);
+        for (let i = 0; i <= SAMPLES; i++) {
+          const d = (len * i) / SAMPLES;
+          const pt = guide.getPointAtLength(d);
+          const next = guide.getPointAtLength(Math.min(len, d + 4));
+          const angle = (Math.atan2(next.y - pt.y, next.x - pt.x) * 180) / Math.PI;
+          lut[i] = { x: pt.x, y: pt.y, angle };
+        }
+
+        stroke.style.strokeDasharray = `${len}`;
+        stroke.style.strokeDashoffset = `${len}`;
 
         const tracker = { progress: 0 };
         let lastPhase = -1;
 
-        gsap.to(tracker, {
+        const carTween = gsap.to(tracker, {
           progress: 1,
           duration: 5.5,
           repeat: -1,
@@ -103,18 +114,22 @@ export default function Hero({ onOpenEnquiry }) {
           repeatDelay: 0.35,
           onUpdate: () => {
             const p = tracker.progress;
-            const currentLen = len * p;
-            const pt = guide.getPointAtLength(currentLen);
-            const lookAhead = guide.getPointAtLength(Math.min(len, currentLen + 4));
-            const angle = (Math.atan2(lookAhead.y - pt.y, lookAhead.x - pt.x) * 180) / Math.PI;
-            const microBounce = Math.sin(p * Math.PI * 10) * 1.1;
+            const exactIdx = p * SAMPLES;
+            const idx0 = Math.min(SAMPLES - 1, Math.floor(exactIdx));
+            const frac = exactIdx - idx0;
+            const a = lut[idx0];
+            const b = lut[idx0 + 1];
 
-            gsap.set(stroke, { strokeDashoffset: len * (1 - p) });
-            gsap.set(car, {
-              attr: {
-                transform: `translate(${pt.x}, ${pt.y + microBounce}) rotate(${angle})`,
-              },
-            });
+            const x = a.x + (b.x - a.x) * frac;
+            const y = a.y + (b.y - a.y) * frac;
+            const angle = a.angle + (b.angle - a.angle) * frac;
+            const microBounce = Math.sin(p * Math.PI * 10) * 1.0;
+
+            stroke.style.strokeDashoffset = `${len * (1 - p)}`;
+            car.setAttribute(
+              'transform',
+              `translate(${x.toFixed(2)}, ${(y + microBounce).toFixed(2)}) rotate(${angle.toFixed(2)})`
+            );
 
             const nextPhase = p < 0.35 ? 0 : p < 0.72 ? 1 : 2;
             if (nextPhase !== lastPhase) {
@@ -123,10 +138,28 @@ export default function Hero({ onOpenEnquiry }) {
             }
           },
         });
+
+        // Pause Hero car animation automatically when scrolled offscreen for buttery 60fps page scrolling
+        if (stageRef.current && typeof IntersectionObserver !== 'undefined') {
+          observer = new IntersectionObserver(
+            ([entry]) => {
+              if (entry.isIntersecting) {
+                carTween.resume();
+              } else {
+                carTween.pause();
+              }
+            },
+            { threshold: 0.05 }
+          );
+          observer.observe(stageRef.current);
+        }
       }
     }, heroRef);
 
-    return () => ctx.revert();
+    return () => {
+      if (observer) observer.disconnect();
+      ctx.revert();
+    };
   }, []);
 
   let wordIdx = 0;
@@ -137,9 +170,19 @@ export default function Hero({ onOpenEnquiry }) {
       ref={heroRef}
       className="relative overflow-hidden bg-black pt-8 pb-14 sm:pt-12 sm:pb-20 lg:pt-16 lg:pb-24"
     >
-      {/* Luxury Ambient Emerald Glows */}
-      <div className="absolute -top-28 -left-24 w-[420px] h-[420px] bg-[#00A872]/15 rounded-full blur-[130px] pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-[380px] h-[340px] bg-[#00A872]/12 rounded-full blur-[130px] pointer-events-none" />
+      {/* Zero-filter radial gradient ambient glows (no heavy blur shader lag on mobile!) */}
+      <div
+        className="absolute -top-28 -left-24 w-[420px] h-[420px] pointer-events-none"
+        style={{
+          background: 'radial-gradient(circle, rgba(0,168,114,0.16) 0%, rgba(0,0,0,0) 70%)',
+        }}
+      />
+      <div
+        className="absolute bottom-0 right-0 w-[380px] h-[340px] pointer-events-none"
+        style={{
+          background: 'radial-gradient(circle, rgba(0,168,114,0.12) 0%, rgba(0,0,0,0) 70%)',
+        }}
+      />
 
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -243,8 +286,8 @@ export default function Hero({ onOpenEnquiry }) {
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Luxury Automotive Backdrop + Live Route Cockpit Stage */}
-          <div ref={stageRef} className="lg:col-span-6 w-full">
+          {/* RIGHT COLUMN: Luxury Automotive Backdrop + Smooth GPU-Optimized Route Stage */}
+          <div ref={stageRef} className="lg:col-span-6 w-full will-change-transform">
             <div className="relative rounded-3xl border border-[#24342D] bg-[#080D0B] shadow-[0_24px_80px_rgba(0,168,114,0.16)] overflow-hidden">
               {/* Atmospheric Driver Cockpit Photography Backdrop */}
               <div className="relative h-44 sm:h-52 w-full overflow-hidden">
@@ -255,13 +298,13 @@ export default function Hero({ onOpenEnquiry }) {
                 />
                 <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/35 to-[#080D0B]" />
 
-                {/* Floating Glass Badges */}
+                {/* Lightweight Badges (no heavy backdrop-blur overhead on mobile scroll) */}
                 <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-[#24342D] text-[11px] font-bold text-white">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/85 border border-[#24342D] text-[11px] font-bold text-white">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#00A872]" />
                     <span>Train in Your Own Car</span>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-[#00A872]/40 text-[11px] font-mono text-[#34D399]">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/85 border border-[#00A872]/40 text-[11px] font-mono text-[#34D399]">
                     <Navigation className="w-3 h-3" />
                     <span>{journeyPhases[activePhase].title}</span>
                   </span>
@@ -402,7 +445,7 @@ export default function Hero({ onOpenEnquiry }) {
                     return (
                       <div
                         key={phase.step}
-                        className={`rounded-xl px-2 py-2 border text-center transition-all duration-300 ${
+                        className={`rounded-xl px-2 py-2 border text-center transition-colors duration-200 ${
                           isCurrent
                             ? 'bg-[#0C1813] border-[#00A872] text-[#34D399]'
                             : 'bg-[#050806] border-[#1C2B24] text-gray-400'

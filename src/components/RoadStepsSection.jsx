@@ -1,17 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export default function RoadStepsSection() {
   const sectionRef = useRef(null);
   const progressLineRef = useRef(null);
   const carDotRef = useRef(null);
+  const lastStepRef = useRef(1);
   const [activeStep, setActiveStep] = useState(1);
 
-  // Clean 1-2-3 single-spotlight layout matching the minimalist original style
   const steps = [
     {
       num: 1,
@@ -34,11 +34,11 @@ export default function RoadStepsSection() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         sectionRef.current.querySelector('.road-header'),
-        { opacity: 0, y: 28 },
+        { opacity: 0, y: 24 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.7,
+          duration: 0.65,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -48,40 +48,53 @@ export default function RoadStepsSection() {
         }
       );
 
-      if (progressLineRef.current && carDotRef.current) {
-        const pathLen = progressLineRef.current.getTotalLength();
-        gsap.set(progressLineRef.current, {
-          strokeDasharray: pathLen,
-          strokeDashoffset: pathLen,
-        });
+      const line = progressLineRef.current;
+      const car = carDotRef.current;
+
+      if (line && car) {
+        const pathLen = line.getTotalLength();
+        // Precompute 160-point Lookup Table once — eliminates all getPointAtLength() calls during touch scrolling!
+        const SAMPLES = 160;
+        const lut = new Array(SAMPLES + 1);
+        for (let i = 0; i <= SAMPLES; i++) {
+          const d = (pathLen * i) / SAMPLES;
+          const pt = line.getPointAtLength(d);
+          const next = line.getPointAtLength(Math.min(pathLen, d + 3));
+          const angle = (Math.atan2(next.y - pt.y, next.x - pt.x) * 180) / Math.PI;
+          lut[i] = { x: pt.x, y: pt.y, angle };
+        }
+
+        line.style.strokeDasharray = `${pathLen}`;
+        line.style.strokeDashoffset = `${pathLen}`;
 
         ScrollTrigger.create({
           trigger: sectionRef.current,
-          start: 'top 75%',
+          start: 'top 78%',
           end: 'bottom 45%',
-          scrub: 0.5,
+          scrub: true,
           onUpdate: (self) => {
             const p = self.progress;
-            gsap.set(progressLineRef.current, {
-              strokeDashoffset: pathLen * (1 - p),
-            });
+            const exactIdx = p * SAMPLES;
+            const idx0 = Math.min(SAMPLES - 1, Math.floor(exactIdx));
+            const frac = exactIdx - idx0;
+            const a = lut[idx0];
+            const b = lut[idx0 + 1];
 
-            const point = progressLineRef.current.getPointAtLength(pathLen * p);
-            const nextPoint = progressLineRef.current.getPointAtLength(
-              Math.min(pathLen, pathLen * p + 2)
+            const x = a.x + (b.x - a.x) * frac;
+            const y = a.y + (b.y - a.y) * frac;
+            const angle = a.angle + (b.angle - a.angle) * frac;
+
+            line.style.strokeDashoffset = `${pathLen * (1 - p)}`;
+            car.setAttribute(
+              'transform',
+              `translate(${x.toFixed(2)}, ${y.toFixed(2)}) rotate(${angle.toFixed(2)})`
             );
-            const angle =
-              (Math.atan2(nextPoint.y - point.y, nextPoint.x - point.x) * 180) / Math.PI;
 
-            gsap.set(carDotRef.current, {
-              attr: {
-                transform: `translate(${point.x}, ${point.y}) rotate(${angle})`,
-              },
-            });
-
-            if (p < 0.34) setActiveStep(1);
-            else if (p < 0.68) setActiveStep(2);
-            else setActiveStep(3);
+            const nextStep = p < 0.34 ? 1 : p < 0.68 ? 2 : 3;
+            if (nextStep !== lastStepRef.current) {
+              lastStepRef.current = nextStep;
+              setActiveStep(nextStep);
+            }
           },
         });
       }
@@ -115,8 +128,11 @@ export default function RoadStepsSection() {
               <React.Fragment key={s.num}>
                 <button
                   type="button"
-                  onClick={() => setActiveStep(s.num)}
-                  className={`w-10 h-10 rounded-full font-display font-black italic text-sm flex items-center justify-center transition-all duration-300 cursor-pointer ${
+                  onClick={() => {
+                    lastStepRef.current = s.num;
+                    setActiveStep(s.num);
+                  }}
+                  className={`w-10 h-10 rounded-full font-display font-black italic text-sm flex items-center justify-center transition-all duration-200 cursor-pointer ${
                     isActive
                       ? 'bg-[#00A872] text-black scale-110 shadow-[0_0_20px_rgba(0,168,114,0.45)]'
                       : 'bg-[#0C1411] text-gray-300 border border-[#24342D] hover:border-[#00A872]'
@@ -127,7 +143,7 @@ export default function RoadStepsSection() {
                 {idx < steps.length - 1 && (
                   <div className="h-[2px] w-8 sm:w-12 bg-[#1C2B24] rounded-full overflow-hidden">
                     <div
-                      className={`h-full bg-[#00A872] transition-all duration-500 ${
+                      className={`h-full bg-[#00A872] transition-all duration-300 ${
                         activeStep > s.num ? 'w-full' : 'w-0'
                       }`}
                     />
@@ -138,27 +154,19 @@ export default function RoadStepsSection() {
           })}
         </div>
 
-        {/* Single Active Step Spotlight (Clean & Concise, NO 3 giant stacked cards!) */}
-        <div className="min-h-[105px] max-w-xl mb-6">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentStep.num}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.25 }}
-            >
-              <h3 className="font-display font-black italic text-2xl sm:text-[28px] text-[#00A872] leading-snug">
-                {currentStep.title}
-              </h3>
-              <p className="mt-2 text-sm sm:text-base text-gray-300 leading-relaxed">
-                {currentStep.desc}
-              </p>
-            </motion.div>
-          </AnimatePresence>
+        {/* Instant non-blocking step spotlight (no AnimatePresence mode="wait" stutter during scroll!) */}
+        <div className="min-h-[100px] max-w-xl mb-6">
+          <div key={currentStep.num}>
+            <h3 className="font-display font-black italic text-2xl sm:text-[28px] text-[#00A872] leading-snug">
+              {currentStep.title}
+            </h3>
+            <p className="mt-2 text-sm sm:text-base text-gray-300 leading-relaxed">
+              {currentStep.desc}
+            </p>
+          </div>
         </div>
 
-        {/* Scroll-Scrubbed Curved Road with LARGE Clear Car on Mobile & Laptop */}
+        {/* Scroll-Scrubbed Curved Road with LUT-driven Large Car */}
         <div className="relative w-full pt-2 pb-2">
           <svg
             viewBox="0 0 520 135"
@@ -172,7 +180,6 @@ export default function RoadStepsSection() {
               </linearGradient>
             </defs>
 
-            {/* Outer road border */}
             <path
               d="M 38 92 C 130 25, 210 118, 275 68 C 340 18, 415 102, 482 48"
               fill="none"
@@ -180,7 +187,6 @@ export default function RoadStepsSection() {
               strokeWidth="62"
               strokeLinecap="round"
             />
-            {/* Inner asphalt */}
             <path
               d="M 38 92 C 130 25, 210 118, 275 68 C 340 18, 415 102, 482 48"
               fill="none"
@@ -188,7 +194,6 @@ export default function RoadStepsSection() {
               strokeWidth="54"
               strokeLinecap="round"
             />
-            {/* Center dashed white stripes */}
             <path
               d="M 38 92 C 130 25, 210 118, 275 68 C 340 18, 415 102, 482 48"
               fill="none"
@@ -196,7 +201,6 @@ export default function RoadStepsSection() {
               strokeWidth="2.5"
               strokeDasharray="10 10"
             />
-            {/* Green scroll progress stroke */}
             <path
               ref={progressLineRef}
               d="M 38 92 C 130 25, 210 118, 275 68 C 340 18, 415 102, 482 48"
@@ -206,7 +210,6 @@ export default function RoadStepsSection() {
               strokeLinecap="round"
             />
 
-            {/* Large Sculpted Car — clearly visible on Mobile & Laptop */}
             <g ref={carDotRef} transform="translate(38, 92)">
               <g transform="scale(1.18)">
                 <polygon points="30,-8 88,-24 88,24 30,8" fill="url(#roadStepBeam)" />

@@ -51,6 +51,7 @@
 .animate-fd-marquee {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: fd-marquee 28s linear infinite;
 }
 

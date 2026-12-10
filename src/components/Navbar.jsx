@@ -38,6 +38,7 @@ export default function Navbar({ onOpenEnquiry }) {
     { name: 'Home', href: '#top' },
     { name: 'About', href: '#about' },
     { name: 'How It Works', href: '#road' },
+    { name: 'Skills', href: '#skills' },
     { name: 'Why Us', href: '#why' },
     { name: 'Reviews', href: '#testimonials' },
     { name: 'Contact', href: '#contact' },
@@ -46,10 +47,10 @@ export default function Navbar({ onOpenEnquiry }) {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-40 transition-colors duration-200 ${
           isScrolled
-            ? 'bg-black/90 backdrop-blur-xl border-b border-[#1C2B24] py-3 shadow-[0_8px_30px_rgba(0,0,0,0.6)]'
-            : 'bg-black/75 backdrop-blur-md border-b border-[#1C2B24]/60 py-3.5'
+            ? 'bg-black/95 md:backdrop-blur-md border-b border-[#1C2B24] py-3 shadow-[0_8px_30px_rgba(0,0,0,0.6)]'
+            : 'bg-black/95 border-b border-[#1C2B24]/60 py-3.5'
         }`}
       >
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
@@ -160,7 +161,7 @@ export default function Navbar({ onOpenEnquiry }) {
                 }}
                 className="w-full py-3.5 px-5 rounded-full bg-[#00A872] text-black font-display font-bold italic text-[15px] shadow-[0_0_24px_rgba(0,168,114,0.35)]"
               >
-                Request a Call Back
+                Book Your Slot
               </button>
               <div className="flex items-center justify-between text-xs text-gray-400 px-1 pt-1">
                 <span>Chennai, TN • {currentTime}</span>

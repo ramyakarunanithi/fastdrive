@@ -186,7 +186,7 @@ export default function WhatsAppBot() {
                   placeholder="Ask a question..."
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
-                  className="flex-1 bg-black border border-[#24342D] rounded-full px-3.5 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#00A872]"
+                  className="flex-1 bg-black border border-[#24342D] rounded-full px-3.5 py-2 text-[16px] sm:text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#00A872]"
                 />
                 <button
                   type="submit"

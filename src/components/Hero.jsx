@@ -40,13 +40,12 @@ export default function Hero({ onOpenEnquiry }) {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         wordRefs.current,
-        { opacity: 0, y: 36, rotateX: -30 },
+        { opacity: 0, y: 26 },
         {
           opacity: 1,
           y: 0,
-          rotateX: 0,
-          duration: 0.7,
-          stagger: 0.06,
+          duration: 0.65,
+          stagger: 0.055,
           ease: 'power3.out',
           delay: 0.08,
         }
@@ -168,7 +167,7 @@ export default function Hero({ onOpenEnquiry }) {
     <section
       id="top"
       ref={heroRef}
-      className="relative overflow-hidden bg-black pt-8 pb-14 sm:pt-12 sm:pb-20 lg:pt-16 lg:pb-24"
+      className="relative overflow-x-clip bg-black pt-8 pb-14 sm:pt-12 sm:pb-20 lg:pt-16 lg:pb-24"
     >
       {/* Zero-filter radial gradient ambient glows (no heavy blur shader lag on mobile!) */}
       <div

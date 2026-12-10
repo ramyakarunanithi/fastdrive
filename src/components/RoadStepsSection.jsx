@@ -109,7 +109,7 @@ export default function RoadStepsSection() {
     <section
       id="road"
       ref={sectionRef}
-      className="py-14 sm:py-20 lg:py-24 bg-black border-b border-[#1C2B24] scroll-mt-16 overflow-hidden"
+      className="py-14 sm:py-20 lg:py-24 bg-black border-b border-[#1C2B24] scroll-mt-16 overflow-x-clip"
     >
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Heading */}

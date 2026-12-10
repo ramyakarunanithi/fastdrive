@@ -27,15 +27,29 @@ export default function ScrollEnquiryPopup() {
       return;
     }
 
+    let idleTimer = null;
+
+    // Wait until the user scrolls past 1100px AND pauses scrolling for 900ms
+    // so iPhone touch momentum scrolling is NEVER interrupted mid-swipe!
     const handleScroll = () => {
-      if (window.scrollY > 850 && !hasDismissed && !submitted) {
-        setIsVisible(true);
+      if (hasDismissed || submitted || isVisible) return;
+      if (idleTimer) clearTimeout(idleTimer);
+
+      if (window.scrollY > 1100) {
+        idleTimer = setTimeout(() => {
+          if (!sessionStorage.getItem('fd_scroll_popup_dismissed')) {
+            setIsVisible(true);
+          }
+        }, 900);
       }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [hasDismissed, submitted]);
+    return () => {
+      if (idleTimer) clearTimeout(idleTimer);
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [hasDismissed, submitted, isVisible]);
 
   const handleDismiss = () => {
     setIsVisible(false);
@@ -81,13 +95,12 @@ export default function ScrollEnquiryPopup() {
   return (
     <AnimatePresence>
       {isVisible && (
-        /* Centered Modal Overlay on both Mobile & Laptop! */
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            initial={{ opacity: 0, scale: 0.92, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            transition={{ type: 'spring', damping: 24, stiffness: 280 }}
+            exit={{ opacity: 0, scale: 0.92, y: 16 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 280 }}
             className="relative w-full max-w-[380px] bg-[#080D0B] border-2 border-[#00A872]/60 rounded-3xl p-6 shadow-[0_24px_80px_rgba(0,168,114,0.22)] overflow-hidden"
           >
             <div className="absolute top-0 left-0 right-0 h-1 bg-[#00A872]" />
@@ -117,7 +130,7 @@ export default function ScrollEnquiryPopup() {
                     placeholder="Full name"
                     value={formData.fullName}
                     onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                    className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none"
+                    className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-2.5 text-[16px] sm:text-sm text-white placeholder-gray-500 focus:outline-none"
                   />
 
                   <input
@@ -130,7 +143,7 @@ export default function ScrollEnquiryPopup() {
                     onChange={(e) =>
                       setFormData({ ...formData, mobile: e.target.value.replace(/\D/g, '') })
                     }
-                    className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none"
+                    className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-2.5 text-[16px] sm:text-sm text-white placeholder-gray-500 focus:outline-none"
                   />
 
                   <div className="grid grid-cols-2 gap-2.5">
@@ -139,12 +152,12 @@ export default function ScrollEnquiryPopup() {
                       placeholder="Pickup area"
                       value={formData.pickupArea}
                       onChange={(e) => setFormData({ ...formData, pickupArea: e.target.value })}
-                      className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none"
+                      className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-white placeholder-gray-500 focus:outline-none"
                     />
                     <select
                       value={formData.carType}
                       onChange={(e) => setFormData({ ...formData, carType: e.target.value })}
-                      className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none"
+                      className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-3 py-2.5 text-[16px] sm:text-sm text-white focus:outline-none"
                     >
                       <option value="Manual">Manual</option>
                       <option value="Automatic">Automatic</option>

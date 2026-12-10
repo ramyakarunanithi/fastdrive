@@ -4,6 +4,7 @@ import Hero from './components/Hero';
 import MarqueeStrip from './components/MarqueeStrip';
 import AboutSection from './components/AboutSection';
 import RoadStepsSection from './components/RoadStepsSection';
+import SkillsSection from './components/SkillsSection';
 import WhyUsSection from './components/WhyUsSection';
 import TestimonialsSection from './components/TestimonialsSection';
 import ContactSection from './components/ContactSection';
@@ -19,14 +20,15 @@ export default function App() {
   const closeEnquiry = () => setIsEnquiryOpen(false);
 
   return (
-    <div className="min-h-screen flex flex-col bg-black text-white overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-black text-white overflow-x-clip">
       <Navbar onOpenEnquiry={openEnquiry} />
 
-      <main className="flex-1">
+      <main className="flex-1 pt-[66px]">
         <Hero onOpenEnquiry={openEnquiry} />
         <MarqueeStrip />
         <AboutSection onOpenEnquiry={openEnquiry} />
         <RoadStepsSection />
+        <SkillsSection onOpenEnquiry={openEnquiry} />
         <WhyUsSection />
         <TestimonialsSection />
         <ContactSection />
@@ -34,7 +36,7 @@ export default function App() {
 
       <Footer />
 
-      {/* Centered Scroll-Triggered Quick Slot Booking Popup */}
+      {/* Centered Scroll-Triggered Quick Slot Booking Popup (waits until scroll stops so iPhone never freezes mid-swipe) */}
       <ScrollEnquiryPopup />
 
       {/* Interactive WhatsApp Bot */}

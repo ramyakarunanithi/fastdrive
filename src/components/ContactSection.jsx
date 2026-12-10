@@ -147,7 +147,7 @@ export default function ContactSection() {
                       placeholder="Full name"
                       value={formData.fullName}
                       onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-3.5 text-sm sm:text-[15px] text-white placeholder-gray-500 focus:outline-none transition-colors"
+                      className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-3.5 text-[16px] sm:text-[15px] text-white placeholder-gray-500 focus:outline-none transition-colors"
                     />
                   </div>
 
@@ -162,7 +162,7 @@ export default function ContactSection() {
                       onChange={(e) =>
                         setFormData({ ...formData, mobile: e.target.value.replace(/\D/g, '') })
                       }
-                      className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-3.5 text-sm sm:text-[15px] text-white placeholder-gray-500 focus:outline-none transition-colors"
+                      className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-3.5 text-[16px] sm:text-[15px] text-white placeholder-gray-500 focus:outline-none transition-colors"
                     />
                   </div>
 
@@ -173,7 +173,7 @@ export default function ContactSection() {
                       placeholder="Pickup area"
                       value={formData.pickupArea}
                       onChange={(e) => setFormData({ ...formData, pickupArea: e.target.value })}
-                      className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-3.5 text-sm sm:text-[15px] text-white placeholder-gray-500 focus:outline-none transition-colors"
+                      className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-3.5 text-[16px] sm:text-[15px] text-white placeholder-gray-500 focus:outline-none transition-colors"
                     />
                   </div>
 
@@ -184,7 +184,7 @@ export default function ContactSection() {
                     <select
                       value={formData.carType}
                       onChange={(e) => setFormData({ ...formData, carType: e.target.value })}
-                      className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-3.5 text-sm sm:text-[15px] text-white focus:outline-none transition-colors cursor-pointer"
+                      className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-3.5 text-[16px] sm:text-[15px] text-white focus:outline-none transition-colors cursor-pointer"
                     >
                       <option value="Manual">Manual</option>
                       <option value="Automatic">Automatic</option>

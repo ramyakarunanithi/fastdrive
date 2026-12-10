@@ -218,7 +218,7 @@ export default function TestimonialsSection() {
     <section
       id="testimonials"
       ref={sectionRef}
-      className="py-14 sm:py-20 lg:py-24 bg-[#050806] border-b border-[#1C2B24] scroll-mt-16 overflow-hidden"
+      className="py-14 sm:py-20 lg:py-24 bg-[#050806] border-b border-[#1C2B24] scroll-mt-16 overflow-x-clip"
     >
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header + Add Review Toggle Button */}
@@ -243,7 +243,7 @@ export default function TestimonialsSection() {
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.96 }}
             onClick={() => setIsFormOpen((prev) => !prev)}
-            className="group inline-flex items-center justify-center gap-2 bg-[#0C1411] hover:bg-[#00A872] text-[#00A872] hover:text-black border border-[#00A872] font-display font-bold italic text-sm px-5 py-3 rounded-full transition-all cursor-pointer self-start md:self-auto min-h-[46px]"
+            className="group inline-flex items-center justify-center gap-2 bg-[#0C1411] hover:bg-[#00A872] text-[#00A872] hover:text-black border border-[#00A872] font-display font-bold italic text-sm px-5 py-3 rounded-full transition-all cursor-pointer self-start md:self-auto min-h-[46px] whitespace-nowrap flex-shrink-0"
           >
             {isFormOpen ? (
               <>
@@ -311,7 +311,7 @@ export default function TestimonialsSection() {
                           placeholder="e.g. Suresh M."
                           value={name}
                           onChange={(e) => setName(e.target.value)}
-                          className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none"
+                          className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-white placeholder-gray-500 focus:outline-none"
                         />
                       </div>
 
@@ -325,7 +325,7 @@ export default function TestimonialsSection() {
                           placeholder="e.g. Velachery"
                           value={area}
                           onChange={(e) => setArea(e.target.value)}
-                          className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none"
+                          className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-white placeholder-gray-500 focus:outline-none"
                         />
                       </div>
 
@@ -336,7 +336,7 @@ export default function TestimonialsSection() {
                         <select
                           value={carType}
                           onChange={(e) => setCarType(e.target.value)}
-                          className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                          className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-white focus:outline-none"
                         >
                           <option value="Manual">Manual</option>
                           <option value="Automatic">Automatic</option>
@@ -355,7 +355,7 @@ export default function TestimonialsSection() {
                         placeholder="Tell future learners how your sessions went..."
                         value={quote}
                         onChange={(e) => setQuote(e.target.value)}
-                        className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none"
+                        className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-white placeholder-gray-500 focus:outline-none"
                       />
                     </div>
 

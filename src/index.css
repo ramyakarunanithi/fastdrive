@@ -7,13 +7,15 @@
     background-color: #000000;
     color: #ffffff;
     font-family: 'DM Sans', system-ui, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
     background-color: #000000;
     color: #ffffff;
-    overflow-x: hidden;
+    overflow-x: clip;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -57,9 +59,4 @@
 
 .animate-fd-marquee:hover {
   animation-play-state: paused;
-}
-
-/* Perspective helper for 3D GSAP text reveals */
-.perspective-1000 {
-  perspective: 1000px;
 }

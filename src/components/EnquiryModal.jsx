@@ -98,7 +98,7 @@ export default function EnquiryModal({ isOpen, onClose }) {
                     placeholder="Full name"
                     value={formData.fullName}
                     onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                    className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none"
+                    className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-3 text-[16px] sm:text-sm text-white placeholder-gray-500 focus:outline-none"
                   />
 
                   <input
@@ -111,7 +111,7 @@ export default function EnquiryModal({ isOpen, onClose }) {
                     onChange={(e) =>
                       setFormData({ ...formData, mobile: e.target.value.replace(/\D/g, '') })
                     }
-                    className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none"
+                    className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-3 text-[16px] sm:text-sm text-white placeholder-gray-500 focus:outline-none"
                   />
 
                   <input
@@ -120,7 +120,7 @@ export default function EnquiryModal({ isOpen, onClose }) {
                     placeholder="Pickup area"
                     value={formData.pickupArea}
                     onChange={(e) => setFormData({ ...formData, pickupArea: e.target.value })}
-                    className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none"
+                    className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-3 text-[16px] sm:text-sm text-white placeholder-gray-500 focus:outline-none"
                   />
 
                   <div>
@@ -130,7 +130,7 @@ export default function EnquiryModal({ isOpen, onClose }) {
                     <select
                       value={formData.carType}
                       onChange={(e) => setFormData({ ...formData, carType: e.target.value })}
-                      className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-3 text-sm text-white focus:outline-none"
+                      className="w-full bg-black border border-[#24342D] focus:border-[#00A872] rounded-xl px-4 py-3 text-[16px] sm:text-sm text-white focus:outline-none"
                     >
                       <option value="Manual">Manual</option>
                       <option value="Automatic">Automatic</option>
